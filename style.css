@@ -1,0 +1,118 @@
+.auto-retry-settings .inline-drawer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.auto-retry-settings label {
+    margin-top: 4px;
+}
+
+.auto-retry-settings .auto-retry-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.auto-retry-settings .auto-retry-row > div {
+    flex: 1 1 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.auto-retry-hint {
+    font-size: 0.85em;
+    opacity: 0.75;
+    margin-top: 4px;
+    line-height: 1.5;
+}
+
+.auto-retry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.auto-retry-status {
+    font-size: 0.9em;
+    opacity: 0.85;
+    word-break: break-word;
+}
+
+.auto-retry-status--ok {
+    color: #4caf50;
+}
+
+.auto-retry-status--error {
+    color: #f44336;
+}
+
+.auto-retry-banner {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    line-height: 1.5;
+    margin-bottom: 6px;
+}
+
+.auto-retry-banner--error {
+    background: rgba(244, 67, 54, 0.12);
+    border: 1px solid rgba(244, 67, 54, 0.45);
+}
+
+.auto-retry-banner--info {
+    background: rgba(33, 150, 243, 0.12);
+    border: 1px solid rgba(33, 150, 243, 0.45);
+}
+
+.auto-retry-diagnostics {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    background: rgba(128, 128, 128, 0.08);
+    font-size: 0.88em;
+    line-height: 1.6;
+    word-break: break-word;
+}
+
+.auto-retry-diag-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.auto-retry-diag-grid {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 10px;
+}
+
+.auto-retry-diag-grid > div:nth-child(odd) {
+    opacity: 0.75;
+}
+
+.auto-retry-log-title {
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.auto-retry-log {
+    margin-top: 2px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+
+.auto-retry-log-entry {
+    padding: 1px 0;
+    border-bottom: 1px dashed rgba(128, 128, 128, 0.2);
+}
+
+.auto-retry-log-entry--exhausted {
+    color: #f44336;
+}
