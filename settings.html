@@ -1,0 +1,77 @@
+<div class="auto-retry-settings" id="auto_retry_settings">
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b>请求自动重试</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div class="inline-drawer-content">
+            <div id="auto_retry_unavailable" class="auto-retry-banner auto-retry-banner--error" style="display: none;">
+                未检测到服务端插件 <code>auto-retry</code>。请确认 <code>config.yaml</code> 中
+                <code>enableServerPlugins: true</code>，并确认 <code>plugins/auto-retry/</code> 已安装后重启 Luker。
+            </div>
+
+            <div id="auto_retry_readonly_banner" class="auto-retry-banner auto-retry-banner--info" style="display: none;">
+                当前账号不是管理员，只能查看配置，无法修改。
+            </div>
+
+            <div id="auto_retry_form">
+                <label class="checkbox_label" for="auto_retry_enabled">
+                    <input type="checkbox" id="auto_retry_enabled" />
+                    <span>启用服务端请求自动重试</span>
+                </label>
+
+                <label for="auto_retry_max_retries">最大重试次数（0-10）</label>
+                <input type="number" id="auto_retry_max_retries" class="text_pole" min="0" max="10" step="1" />
+
+                <div class="auto-retry-row">
+                    <div>
+                        <label for="auto_retry_base_delay">首次重试延迟（毫秒）</label>
+                        <input type="number" id="auto_retry_base_delay" class="text_pole" min="0" max="60000" step="100" />
+                    </div>
+                    <div>
+                        <label for="auto_retry_max_delay">最大重试延迟（毫秒）</label>
+                        <input type="number" id="auto_retry_max_delay" class="text_pole" min="0" max="300000" step="500" />
+                    </div>
+                </div>
+                <div class="auto-retry-hint">
+                    第 N 次重试延迟 = 首次延迟 × 2^(N-1)，且不超过最大延迟。设为 0 表示立即重试。
+                </div>
+
+                <label for="auto_retry_status_whitelist">重试状态码 / 范围</label>
+                <input type="text" id="auto_retry_status_whitelist" class="text_pole" placeholder="429, 500-599" autocomplete="off" />
+                <div class="auto-retry-hint">
+                    逗号或空格分隔，支持单个状态码与闭区间（如 <code>429, 500-599</code>）。只有命中的 HTTP 状态码会自动重新发送。
+                </div>
+
+                <label class="checkbox_label" for="auto_retry_network_errors">
+                    <input type="checkbox" id="auto_retry_network_errors" />
+                    <span>网络错误（连接重置、超时等）时重试</span>
+                </label>
+
+                <label class="checkbox_label" for="auto_retry_respect_retry_after">
+                    <input type="checkbox" id="auto_retry_respect_retry_after" />
+                    <span>遵守响应头 Retry-After（上限为最大重试延迟）</span>
+                </label>
+
+                <label class="checkbox_label" for="auto_retry_skip_localhost">
+                    <input type="checkbox" id="auto_retry_skip_localhost" />
+                    <span>跳过本机地址（localhost / 127.0.0.1 / ::1）</span>
+                </label>
+
+                <div class="auto-retry-hint">
+                    重试发生在服务端出站 HTTP 层（Luker 的 <code>node-fetch</code> 请求），上游请求未拿到响应头前失败才会重发；
+                    已开始的流式响应不会被截断重发，用户主动中止的请求也不会重试。此策略为服务端全局配置，对所有用户生效。
+                </div>
+
+                <div class="auto-retry-actions">
+                    <button type="button" id="auto_retry_save" class="menu_button">保存设置</button>
+                    <button type="button" id="auto_retry_refresh" class="menu_button">刷新状态</button>
+                    <button type="button" id="auto_retry_reset_stats" class="menu_button">清空统计</button>
+                    <span id="auto_retry_status" class="auto-retry-status"></span>
+                </div>
+
+                <div id="auto_retry_diagnostics" class="auto-retry-diagnostics"></div>
+            </div>
+        </div>
+    </div>
+</div>
