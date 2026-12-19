@@ -43,6 +43,18 @@
                     逗号或空格分隔，支持单个状态码与闭区间（如 <code>429, 500-599</code>）。只有命中的 HTTP 状态码会自动重新发送。
                 </div>
 
+                <label class="checkbox_label" for="auto_retry_soft_failure">
+                    <input type="checkbox" id="auto_retry_soft_failure" />
+                    <span>2xx 响应体软失败时重试（空响应 / 错误 JSON / SSE 空流或报错 / 正文过短）</span>
+                </label>
+
+                <label for="auto_retry_min_chars">最小响应字数（少于该字数视为失败；0 = 关闭）</label>
+                <input type="number" id="auto_retry_min_chars" class="text_pole" min="0" max="100000" step="10" />
+                <div class="auto-retry-hint">
+                    只统计模型返回的可见正文（不含思考过程、工具调用；空白字符不计），默认 <code>200</code>。例如 RP 场景里模型只回一句道歉/拒绝，字数不足会被判定为失败并自动重发。
+                    流式响应会先缓冲，直到累计字数达到阈值才放行，因此首字输出会延迟到大约攒够这些字数为止；工具调用、图片等非文本输出不受字数限制。
+                </div>
+
                 <label class="checkbox_label" for="auto_retry_network_errors">
                     <input type="checkbox" id="auto_retry_network_errors" />
                     <span>网络错误（连接重置、超时等）时重试</span>
@@ -59,8 +71,8 @@
                 </label>
 
                 <div class="auto-retry-hint">
-                    重试发生在服务端出站 HTTP 层（Luker 的 <code>node-fetch</code> 请求），上游请求未拿到响应头前失败才会重发；
-                    已开始的流式响应不会被截断重发，用户主动中止的请求也不会重试。此策略为服务端全局配置，对所有用户生效。
+                    重试发生在服务端出站 HTTP 层（Luker 的 <code>node-fetch</code> 请求），上游请求未拿到响应头前失败、或响应体被判定为软失败（空/报错/过短）时会退避重发；
+                    已放行的流式响应不会被截断重发，用户主动中止的请求也不会重试。此策略为服务端全局配置，对所有用户生效。
                 </div>
 
                 <div class="auto-retry-actions">

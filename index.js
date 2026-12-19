@@ -94,6 +94,8 @@ function applyConfigToForm() {
     $('#auto_retry_base_delay').val(String(cfg.baseDelayMs ?? 1000));
     $('#auto_retry_max_delay').val(String(cfg.maxDelayMs ?? 15000));
     $('#auto_retry_status_whitelist').val(cfg.statusWhitelist || '429, 500-599');
+    $('#auto_retry_soft_failure').prop('checked', cfg.retryOnSoftFailure !== false);
+    $('#auto_retry_min_chars').val(String(cfg.minResponseChars ?? 200));
     $('#auto_retry_network_errors').prop('checked', cfg.retryOnNetworkError !== false);
     $('#auto_retry_respect_retry_after').prop('checked', cfg.respectRetryAfter !== false);
     $('#auto_retry_skip_localhost').prop('checked', cfg.skipLocalhost !== false);
@@ -106,6 +108,8 @@ function collectPatch() {
         baseDelayMs: Number($('#auto_retry_base_delay').val() || 0),
         maxDelayMs: Number($('#auto_retry_max_delay').val() || 0),
         statusWhitelist: String($('#auto_retry_status_whitelist').val() || '').trim(),
+        retryOnSoftFailure: $('#auto_retry_soft_failure').prop('checked'),
+        minResponseChars: Number($('#auto_retry_min_chars').val() || 0),
         retryOnNetworkError: $('#auto_retry_network_errors').prop('checked'),
         respectRetryAfter: $('#auto_retry_respect_retry_after').prop('checked'),
         skipLocalhost: $('#auto_retry_skip_localhost').prop('checked'),
@@ -134,6 +138,9 @@ function renderStatus(data) {
         ['运行状态', cfg.enabled ? '已启用' : '已停用'],
         ['传输层补丁', `http ${patch.httpPatched ? '✓' : '✗'} / https ${patch.httpsPatched ? '✓' : '✗'}`],
         ['生效重试状态码', whitelist || '—'],
+        ['2xx 软失败重试', cfg.retryOnSoftFailure ? '开启' : '关闭'],
+        ['最小响应字数', Number(cfg.minResponseChars) > 0 ? `${cfg.minResponseChars} 字` : '已关闭'],
+        ['检测到软失败', String(stats.softFailuresDetected ?? 0)],
         ['观察到的请求', String(stats.requestsObserved ?? 0)],
         ['已安排重试', String(stats.retriesScheduled ?? 0)],
         ['重试后恢复', String(stats.retriesRecovered ?? 0)],
@@ -256,9 +263,9 @@ function bindSettingsUi() {
     const autoSave = () => {
         void saveConfig({ showSavedStatus: true });
     };
-    $('#auto_retry_enabled, #auto_retry_network_errors, #auto_retry_respect_retry_after, #auto_retry_skip_localhost')
+    $('#auto_retry_enabled, #auto_retry_soft_failure, #auto_retry_network_errors, #auto_retry_respect_retry_after, #auto_retry_skip_localhost')
         .on('change', autoSave);
-    $('#auto_retry_max_retries, #auto_retry_base_delay, #auto_retry_max_delay, #auto_retry_status_whitelist')
+    $('#auto_retry_max_retries, #auto_retry_min_chars, #auto_retry_base_delay, #auto_retry_max_delay, #auto_retry_status_whitelist')
         .on('change', autoSave);
     $('#auto_retry_save').on('click', () => {
         void saveConfig({ showSavedStatus: true });
